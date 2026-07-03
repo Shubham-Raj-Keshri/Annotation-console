@@ -1,0 +1,9 @@
+# Decisions
+
+- I used Redux Toolkit with a task entity adapter for the normalized task list because it keeps the data model compact while still supporting selectors, pagination, and live updates cleanly. Thunks were a better fit than RTK Query for this project because the app also needs explicit control over cache, pagination, and error state.
+- The normalization layer converts messy API values into a strict internal model with explicit handling for unknown task types, inconsistent statuses, stringified counts, mixed timestamp formats, and null assignees. Unknown values are preserved as safe fallbacks such as "unknown" or 0, rather than being dropped silently.
+- The live feed merges websocket events into the store by updating existing tasks in place or tracking unseen IDs for tasks not yet loaded. This keeps the UI responsive without forcing a full refresh.
+- Streamed markdown is rendered with ReactMarkdown plus remark-gfm and rehype-sanitize. Sanitization is applied in the render path before the markdown becomes React elements, so raw HTML and script-like payloads are stripped rather than executed.
+- IndexedDB caching uses stale-while-revalidate: cached tasks are shown immediately, then the UI revalidates from the server and replaces the cache when fresh data arrives. Writes are fire-and-forget so the main thread stays responsive.
+- I handled the intentionally messy mock data conservatively and documented the assumptions in the normalization code. I did not invent data that was not present, and I intentionally preserved null assignees and unknown values rather than guessing.
+- With more time I would add stronger loading/error state transitions for individual task fetches, a small optimistic assignment workflow, and a more complete test suite around the streaming summary hook and websocket merge behavior.
